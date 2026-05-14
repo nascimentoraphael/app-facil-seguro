@@ -1,0 +1,7 @@
+export enum InsurerPolicyType {
+  LIFE = 'LIFE',
+  AUTOMOBILE = 'AUTOMOBILE',
+  RESIDENTIAL = 'RESIDENTIAL',
+  BUSINESS = 'BUSINESS',
+  HEALTH = 'HEALTH',
+}
