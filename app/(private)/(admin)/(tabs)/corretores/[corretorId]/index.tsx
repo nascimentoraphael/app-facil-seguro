@@ -2,24 +2,29 @@ import { useUser } from '@/data/User';
 import { CustomTitle, IconButton } from '@/presentation/atomic/atoms';
 import { InfoLine } from '@/presentation/atomic/molecules';
 import { ConfirmModal } from '@/presentation/atomic/organisms';
+import ToggleButton from '@/presentation/atomic/organisms/ToggleButton';
 import { PrivateScreenTemplate } from '@/presentation/atomic/templates';
 import { colors, paddings } from '@/theme';
 import { maskCPFPrivate, maskPhone } from '@/utils';
 import { useFocusEffect } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 export default function CorretorDetails() {
   const router = useRouter();
   const { corretorId } = useLocalSearchParams<{ corretorId: string }>();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  // A listagem só retorna corretores ativos, então o padrão é true.
+  // O GET por ID não retorna o campo active, por isso gerenciamos localmente.
+  const [isActive, setIsActive] = useState(true);
 
   const {
     getInsuranceBrokerById,
     insuranceBrokerById,
     getInsuranceBrokerByIdRequestStatus,
     deleteInsuranceBroker,
+    toggleInsuranceBrokerActive,
   } = useUser();
 
   useFocusEffect(
@@ -28,11 +33,28 @@ export default function CorretorDetails() {
     }, [corretorId]),
   );
 
+  const handleToggle = async () => {
+    const success = await toggleInsuranceBrokerActive(corretorId!);
+    if (success) setIsActive(prev => !prev);
+  };
+
   if (getInsuranceBrokerByIdRequestStatus.status === 'pending') {
     return (
       <PrivateScreenTemplate title="Corretor">
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </PrivateScreenTemplate>
+    );
+  }
+
+  if (getInsuranceBrokerByIdRequestStatus.status === 'failed') {
+    return (
+      <PrivateScreenTemplate title="Corretor">
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+          <Text style={{ fontSize: 16, color: colors.gray[500], textAlign: 'center' }}>
+            Não foi possível carregar os dados do corretor.
+          </Text>
         </View>
       </PrivateScreenTemplate>
     );
@@ -71,7 +93,8 @@ export default function CorretorDetails() {
           }}
         >
           <CustomTitle title="Detalhes do Corretor" />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+            <ToggleButton value={isActive} onChange={handleToggle} />
             <IconButton
               iconColor={colors.primary}
               iconName="edit"

@@ -6,11 +6,14 @@ import {
   ControlledTextInput,
   SelectOption,
 } from '@/presentation/atomic/molecules';
+import ToggleButton from '@/presentation/atomic/organisms/ToggleButton';
 import { PrivateScreenTemplate } from '@/presentation/atomic/templates';
 import { maskCPF, maskPhone } from '@/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import z from 'zod';
 
@@ -39,9 +42,11 @@ const createCorretorSchema = z.object({
 type CreateCorretorSchemaProps = z.infer<typeof createCorretorSchema>;
 
 export default function CreateCorretor() {
-  const { createInsuranceBroker } = useUser();
+  const { createInsuranceBroker, toggleInsuranceBrokerActive } = useUser();
   const { getBrokers } = useBroker();
+  const router = useRouter();
   const [brokerOptions, setBrokerOptions] = useState<SelectOption[]>([]);
+  const [active, setActive] = useState(true);
 
   useEffect(() => {
     getBrokers({ page: 0, limit: 100, active: true }).then(res =>
@@ -64,8 +69,8 @@ export default function CreateCorretor() {
     resolver: zodResolver(createCorretorSchema),
   });
 
-  const onSubmit = (data: CreateCorretorSchemaProps) => {
-    createInsuranceBroker({
+  const onSubmit = async (data: CreateCorretorSchemaProps) => {
+    const { success, id: newId } = await createInsuranceBroker({
       name: data.name,
       insuranceBrokerageIds: [data.insuranceBrokerageId],
       sensitiveUserData: {
@@ -76,6 +81,9 @@ export default function CreateCorretor() {
         susep: data.susep || undefined,
       },
     });
+    if (!success) return;
+    if (!active && newId) await toggleInsuranceBrokerActive(newId);
+    router.back();
   };
 
   return (
@@ -85,7 +93,10 @@ export default function CreateCorretor() {
         style={{ flex: 1 }}
         contentContainerStyle={{ gap: 16 }}
       >
-        <CustomTitle title="Novo Corretor" />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <CustomTitle title="Novo Corretor" />
+          <ToggleButton value={active} onChange={setActive} />
+        </View>
 
         <ControlledTextInput control={control} label="Nome Completo *" name="name" />
 

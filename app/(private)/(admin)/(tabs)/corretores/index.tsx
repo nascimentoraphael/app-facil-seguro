@@ -1,6 +1,7 @@
 import { useUser } from '@/data/User';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { FloatingActionButton } from '@/presentation/atomic/molecules';
+import ToggleButton from '@/presentation/atomic/organisms/ToggleButton';
 import { PrivateScreenTemplate } from '@/presentation/atomic/templates';
 import { colors, fontFamily, fontSizes } from '@/theme';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -21,11 +22,12 @@ export default function Corretores() {
   const router = useRouter();
   const { getInsuranceBrokers } = useUser();
   const [searchText, setSearchText] = useState('');
+  const [active, setActive] = useState(true);
 
   const { data, loading, refreshing, loadMore, refresh, totalElements } =
     usePaginatedList(
       getInsuranceBrokers,
-      { search: searchText },
+      { search: searchText, active },
       10,
       { getItemId: item => item.id },
     );
@@ -33,7 +35,6 @@ export default function Corretores() {
   return (
     <PrivateScreenTemplate title="Corretores">
       <View style={styles.body}>
-        {/* Search */}
         <View style={styles.searchContainer}>
           <MaterialIcons name="search" size={16} color={colors.placeholder} />
           <TextInput
@@ -45,9 +46,12 @@ export default function Corretores() {
           />
         </View>
 
-        {/* List section */}
+        <View style={styles.statusRow}>
+          <Text style={styles.statusLabel}>Status</Text>
+          <ToggleButton value={active} onChange={setActive} />
+        </View>
+
         <View style={styles.listSection}>
-          {/* Total row */}
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Total</Text>
             <Text style={styles.totalCount}>{totalElements}</Text>
@@ -87,15 +91,15 @@ export default function Corretores() {
                   <Text style={styles.cardName} numberOfLines={1}>
                     {item.name}
                   </Text>
-                  {item.sensitiveUserData.susep ? (
+                  {item.sensitiveUserData?.susep ? (
                     <Text style={styles.cardSusep}>
                       SUSEP {item.sensitiveUserData.susep}
                     </Text>
-                  ) : (
+                  ) : item.sensitiveUserData?.email ? (
                     <Text style={styles.cardSusep}>
                       {item.sensitiveUserData.email}
                     </Text>
-                  )}
+                  ) : null}
                 </View>
                 <View style={styles.chevron} />
               </TouchableOpacity>
@@ -118,7 +122,7 @@ export default function Corretores() {
 const styles = StyleSheet.create({
   body: {
     flex: 1,
-    gap: 24,
+    gap: 16,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -137,6 +141,16 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.poppins.regular,
     color: '#5d5d5d',
     padding: 0,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  statusLabel: {
+    fontSize: fontSizes.xlarge,
+    fontFamily: fontFamily.poppins.medium,
+    color: colors.gray[500],
   },
   listSection: {
     flex: 1,

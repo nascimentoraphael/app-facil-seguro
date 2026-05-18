@@ -1,5 +1,4 @@
 export interface GetInsuranceBrokerByIdResponse {
-  id?: string;
   name: string;
   insuranceBrokerages: {
     id: string;

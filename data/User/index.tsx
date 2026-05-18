@@ -31,7 +31,7 @@ interface UserContextProps {
   createUser: (data: CreateUserRequest) => Promise<void>;
   createUserRequestStatus: RequestStatus;
 
-  createInsuranceBroker: (data: CreateInsuranceBrokerRequest) => Promise<void>;
+  createInsuranceBroker: (data: CreateInsuranceBrokerRequest) => Promise<{ success: boolean; id?: string }>;
   createInsuranceBrokerRequestStatus: RequestStatus;
   deleteInsuranceBroker: (id: string) => Promise<void>;
   updateInsuranceBroker: (id: string, data: CreateInsuranceBrokerRequest) => Promise<void>;
@@ -59,6 +59,8 @@ interface UserContextProps {
 
   linkCustomerToBrokerage: (insuranceBrokerageId: string, customerEmail: string) => Promise<{ success: boolean; alreadyLinked?: boolean }>;
   unlinkCustomerFromBrokerage: (customerId: string, insuranceBrokerageId: string) => Promise<boolean>;
+
+  toggleInsuranceBrokerActive: (id: string) => Promise<boolean>;
 
   updateUser: (id: string, data: CreateUserRequest) => Promise<void>;
   updateUserRequestStatus: RequestStatus;
@@ -173,15 +175,16 @@ export const UserProvider = ({ children }: UserProviderProps) => {
     }
   };
 
-  const createInsuranceBroker = async (data: CreateInsuranceBrokerRequest) => {
+  const createInsuranceBroker = async (data: CreateInsuranceBrokerRequest): Promise<{ success: boolean; id?: string }> => {
     setCreateInsuranceBrokerRequestStatus({ status: 'pending' });
     try {
-      await api.post('/users/insurance-brokers', data);
+      const response = await api.post<{ id?: string }>('/users/insurance-brokers', data);
       setCreateInsuranceBrokerRequestStatus({ status: 'succeeded' });
-      router.back();
+      return { success: true, id: response.data?.id };
     } catch (error) {
       console.error(error);
       setCreateInsuranceBrokerRequestStatus({ status: 'failed' });
+      return { success: false };
     }
   };
 
@@ -222,7 +225,17 @@ export const UserProvider = ({ children }: UserProviderProps) => {
       await api.put(`/users/insurance-brokers/${id}`, data);
       router.back();
     } catch (error) {
-      console.error(error);
+      console.error('[updateInsuranceBroker]', error);
+    }
+  };
+
+  const toggleInsuranceBrokerActive = async (id: string): Promise<boolean> => {
+    try {
+      await api.patch(`/users/insurance-brokers/${id}/toggle-active`);
+      return true;
+    } catch (error: any) {
+      console.error('[toggleInsuranceBrokerActive] status:', error?.response?.status, '| url:', error?.config?.url);
+      return false;
     }
   };
 
@@ -236,7 +249,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
       setGetInsuranceBrokerByIdRequestStatus({ status: 'succeeded' });
       return data;
     } catch (error) {
-      console.error(error);
+      console.error('[getInsuranceBrokerById]', error);
       setGetInsuranceBrokerByIdRequestStatus({ status: 'failed' });
       return undefined;
     }
@@ -336,6 +349,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         getCustomers,
         linkCustomerToBrokerage,
         unlinkCustomerFromBrokerage,
+        toggleInsuranceBrokerActive,
         updateUser,
         updateUserRequestStatus,
       }}

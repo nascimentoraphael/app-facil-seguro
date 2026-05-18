@@ -42,7 +42,13 @@
       "Bash(python -c \"import sys,json; p=json.load\\(sys.stdin\\); print\\('expo:', p.get\\('dependencies',{}\\).get\\('expo','?'\\)\\); print\\('scripts:', list\\(p.get\\('scripts',{}\\).keys\\(\\)\\)\\)\")",
       "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\('expo:', p.dependencies.expo\\); console.log\\('scripts:', Object.keys\\(p.scripts||{}\\).join\\(', '\\)\\); console.log\\('eas-cli in devDeps:', !!p.devDependencies?.['eas-cli']\\)\")",
       "Bash(node *)",
-      "Bash(xargs grep -l \"apolice\\\\|policy\\\\|Policy\")"
+      "Bash(xargs grep -l \"apolice\\\\|policy\\\\|Policy\")",
+      "Bash(Get-ChildItem -Path C:\\\\Projects\\\\facil-mobile -Directory)",
+      "Bash(xargs grep -l \"broker\\\\|corretor\\\\|insurance\" -i)",
+      "Bash(xargs grep -l \"toggle\\\\|switch\" -i)",
+      "Bash(xargs grep -l \"redux\\\\|zustand\\\\|context\\\\|provider\" -i)",
+      "Bash(grep -r \"active:\" /c/Projects/facil-mobile --include=\"*.ts\" --include=\"*.tsx\" ! -path \"*/node_modules/*\")",
+      "Bash(xargs grep -l \"Toggle\\\\|Switch\")"
     ]
   }
 }
